@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walla ROI Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=Nunito:wght@900&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Walla Brand Colors */
+  --blue:        #187BFF;
+  --blue-light:  #90C9F6;
+  --blue-dim:    #EBF4FF;
+  --red:         #FF492C;
+  --lime:        #EAFF8B;
+  --black:       #000000;
+  --gray-50:     #808080;
+  --gray-b7:     #B7B7B7;
+  --gray-20:     #CCCCCC;
+  --gray-f5:     #F5F5F5;
+  --gray-f9:     #F9F9F9;
+  --white:       #FFFFFF;
+
+  /* Semantic tokens */
+  --bg:          var(--gray-f9);
+  --surface:     var(--white);
+  --border:      var(--gray-20);
+  --border-soft: #E8E8E8;
+  --text:        var(--black);
+  --text-mid:    #333333;
+  --muted:       var(--gray-50);
+  --accent:      var(--blue);
+  --accent-dim:  var(--blue-dim);
+  --accent-lt:   var(--blue-light);
+
+  --shadow-sm:   0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md:   0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg:   0 12px 48px rgba(0,0,0,0.10);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Fonts */
+  --font-serif: 'DM Serif Display', Georgia, serif;
+  --font-sans:  'DM Sans', -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── TOP BAR ─── */
+.top-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border-soft);
+  height: 60px;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* W icon — matches brand icon */
+.logo-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-icon svg { width: 24px; height: 24px; }
+
+.logo-wordmark {
+  font-family: 'Nunito', var(--font-sans);
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  color: #187BFF;
+  line-height: 1;
+}
+
+.logo-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.logo-context {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Progress bar */
+.progress-wrap { display: flex; align-items: center; gap: 10px; }
+
+.progress-track {
+  width: 120px;
+  height: 3px;
+  background: var(--border-soft);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 100px;
+  transition: width 0.4s ease;
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ─── MAIN ─── */
+.main {
+  min-height: calc(100vh - 60px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px 24px 96px;
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 620px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 36px 40px 28px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.step-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--black);
+  letter-spacing: -0.02em;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.card-body {
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.card-footer {
+  padding: 20px 40px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ─── FORM ELEMENTS ─── */
+.q-block { display: flex; flex-direction: column; gap: 10px; }
+
+.q-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-mid);
+  line-height: 1.4;
+}
+
+.q-hint {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: -6px;
+}
+
+/* Stepper */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--white);
+}
+
+.step-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: var(--gray-f5);
+  font-size: 18px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: background 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-btn:hover { background: var(--blue-dim); color: var(--blue); }
+
+.step-val {
+  min-width: 70px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--black);
+  padding: 0 12px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1.5px solid var(--border);
+  border-right: 1.5px solid var(--border);
+}
+
+/* Slider */
+.slider-wrap { display: flex; flex-direction: column; gap: 12px; }
+
+.slider-display {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  color: var(--blue);
+  letter-spacing: -0.02em;
+}
+
+.slider-display span { font-family: var(--font-sans); font-size: 15px; font-weight: 400; color: var(--muted); }
+
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 100px;
+  background: var(--border-soft);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(24,123,255,0.35);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.slider-range {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--gray-b7);
+  font-weight: 500;
+}
+
+/* Select */
+select {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--white);
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23808080' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  transition: border-color 0.15s;
+  font-weight: 400;
+}
+
+select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,123,255,0.08); }
+
+/* Radio */
+.radio-group { display: flex; flex-direction: column; gap: 6px; }
+
+.radio-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  background: var(--white);
+}
+
+.radio-opt:hover { border-color: var(--blue-light); }
+
+.radio-opt.selected {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+}
+
+.radio-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s;
+}
+
+.radio-opt.selected .radio-dot {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.radio-opt.selected .radio-dot::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+}
+
+.radio-text { font-size: 13.5px; font-weight: 500; color: var(--text-mid); }
+
+/* Checkbox group */
+.check-group { display: flex; flex-direction: column; gap: 6px; }
+
+.check-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.check-opt:hover { border-color: var(--blue-light); }
+.check-opt.checked { border-color: var(--blue); background: var(--blue-dim); }
+
+.check-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s;
+  font-size: 10px;
+}
+
+.check-opt.checked .check-box {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+
+.check-text { font-size: 13.5px; font-weight: 500; color: var(--text-mid); flex: 1; }
+
+.check-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--red);
+  background: rgba(255,73,44,0.07);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 2px 12px rgba(24,123,255,0.25);
+}
+
+.btn-primary:hover {
+  background: #0f6de8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 18px rgba(24,123,255,0.3);
+}
+
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  padding: 13px 16px;
+}
+
+.btn-ghost:hover { color: var(--text); }
+
+/* ─── LEAD GATE ─── */
+.gate-teaser {
+  background: var(--gray-f5);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  border-left: 3px solid var(--blue);
+}
+
+.gate-teaser p {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.55;
+}
+
+.gate-teaser strong { color: var(--blue); font-weight: 600; }
+
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+
+.input-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.input-label .req { color: var(--blue); }
+
+input[type=text], input[type=email], input[type=tel] {
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+input[type=text]:focus, input[type=email]:focus, input[type=tel]:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(24,123,255,0.08);
+}
+
+.field-note { font-size: 11px; color: var(--muted); margin-top: -2px; }
+
+/* ─── RESULTS ─── */
+.results-wrap { max-width: 740px; width: 100%; }
+
+/* Hero */
+.r-hero {
+  background: var(--black);
+  border-radius: var(--radius-lg);
+  padding: 44px;
+  color: white;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* lime accent bar */
+.r-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--lime);
+}
+
+.r-hero-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 14px;
+}
+
+.r-hero-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  max-width: 560px;
+}
+
+.r-hero-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.5;
+}
+
+.r-hero-number {
+  display: inline-block;
+  margin-top: 28px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-md);
+  padding: 20px 28px;
+  background: rgba(255,255,255,0.04);
+}
+
+.r-hero-num-val {
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 7vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.r-hero-num-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Metrics row */
+.r-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.r-metric {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 22px 20px;
+}
+
+.r-metric-val {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  color: var(--black);
+  letter-spacing: -0.02em;
+  margin-bottom: 3px;
+}
+
+.r-metric-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Panels */
+.r-panel {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  margin-bottom: 12px;
+}
+
+.r-panel-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+/* Comparison table */
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.cmp-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 10px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.cmp-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-table .col-now { color: var(--red); }
+.cmp-table .col-walla { color: #0a8f5c; }
+
+/* Insight items */
+.insight-list { display: flex; flex-direction: column; gap: 0; }
+
+.insight-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.insight-item:last-child { border-bottom: none; }
+
+.insight-num {
+  width: 26px;
+  height: 26px;
+  background: var(--blue-dim);
+  color: var(--blue);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.insight-text {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.insight-text strong { color: var(--black); font-weight: 600; }
+
+/* Plan recommendation */
+.plan-rec {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.plan-chip {
+  background: var(--blue);
+  color: white;
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.plan-chip-name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.plan-chip-price {
+  font-size: 11px;
+  opacity: 0.75;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.plan-info-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--black);
+  margin-bottom: 4px;
+}
+
+.plan-info-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.feature-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.feature-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--blue);
+  background: var(--blue-dim);
+  border-radius: 4px;
+  padding: 4px 10px;
+}
+
+/* Churn alert */
+.churn-alert {
+  background: var(--gray-f5);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.55;
+  border-left: 3px solid var(--lime);
+  margin-top: 10px;
+}
+
+.churn-alert strong { color: var(--black); font-weight: 600; }
+
+/* CTA */
+.r-cta {
+  background: var(--blue);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  color: white;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.r-cta::after {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 160px; height: 160px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+
+.r-cta-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 10px;
+}
+
+.r-cta-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.r-cta-sub {
+  font-size: 14px;
+  opacity: 0.7;
+  line-height: 1.55;
+  max-width: 440px;
+  margin: 0 auto 24px;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 36px;
+  background: var(--lime);
+  color: var(--black);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-cta:hover { background: #d8f060; transform: translateY(-2px); }
+
+/* footer note */
+.r-footnote {
+  text-align: center;
+  font-size: 12px;
+  color: var(--gray-b7);
+  padding-bottom: 4px;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up { animation: fadeUp 0.3s ease forwards; }
+.s1 { animation-delay: 0.04s; opacity: 0; }
+.s2 { animation-delay: 0.08s; opacity: 0; }
+.s3 { animation-delay: 0.12s; opacity: 0; }
+.s4 { animation-delay: 0.16s; opacity: 0; }
+.s5 { animation-delay: 0.20s; opacity: 0; }
+
+.hidden { display: none !important; }
+
+/* ─── HUBSPOT FORM OVERRIDES ─── */
+#hs-form-mount .hs-form { display:flex; flex-direction:column; gap:16px; }
+#hs-form-mount .hs-form-field { display:flex; flex-direction:column; gap:6px; }
+#hs-form-mount label {
+  font-size:11px; font-weight:700; letter-spacing:0.08em;
+  text-transform:uppercase; color:var(--muted);
+}
+#hs-form-mount .hs-input,
+#hs-form-mount input[type=text],
+#hs-form-mount input[type=email],
+#hs-form-mount input[type=tel],
+#hs-form-mount input[type=number] {
+  width:100% !important;
+  padding:12px 14px;
+  border:1.5px solid var(--border) !important;
+  border-radius:var(--radius-sm) !important;
+  font-family:var(--font-sans) !important;
+  font-size:14px !important;
+  color:var(--text) !important;
+  background:var(--white) !important;
+  outline:none;
+  transition:border-color 0.15s;
+  box-shadow:none !important;
+}
+#hs-form-mount .hs-input:focus { border-color:var(--blue) !important; box-shadow:0 0 0 3px rgba(24,123,255,0.08) !important; }
+#hs-form-mount .hs-button {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:13px 28px;
+  background:var(--blue) !important;
+  color:white !important;
+  border:none !important;
+  border-radius:var(--radius-sm) !important;
+  font-family:var(--font-sans) !important;
+  font-size:14px !important; font-weight:600 !important;
+  cursor:pointer;
+  box-shadow:0 2px 12px rgba(24,123,255,0.25) !important;
+  transition:all 0.15s;
+  width:100%;
+  margin-top:4px;
+}
+#hs-form-mount .hs-button:hover { background:#0f6de8 !important; transform:translateY(-1px); }
+#hs-form-mount .hs-error-msgs { list-style:none; padding:0; }
+#hs-form-mount .hs-error-msgs li label { color:var(--red) !important; font-size:12px !important; text-transform:none !important; letter-spacing:0 !important; font-weight:500 !important; }
+#hs-form-mount .hs-richtext { font-size:11px; color:var(--muted); }
+#hs-form-mount fieldset { border:none; padding:0; max-width:100% !important; }
+#hs-form-mount .form-columns-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+#hs-form-mount .form-columns-1 { display:block; }
+#hs-form-mount .hs_submit { margin-top:4px; }
+@media (max-width:460px) { #hs-form-mount .form-columns-2 { grid-template-columns:1fr; } }
+
+/* Responsive */
+@media (max-width: 560px) {
+  .top-bar { padding: 0 20px; }
+  .card-header, .card-body, .card-footer { padding-left: 22px; padding-right: 22px; }
+  .input-row { grid-template-columns: 1fr; }
+  .r-metrics { grid-template-columns: 1fr 1fr; }
+  .r-hero { padding: 28px 24px; }
+  .r-cta { padding: 30px 24px; }
+  .r-panel { padding: 20px; }
+  .plan-rec { flex-direction: column; }
+  .logo-sep, .logo-context { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">
+    <span class="logo-wordmark">Walla</span>
+    <div class="logo-sep"></div>
+    <span class="logo-context">ROI Calculator</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <span class="progress-label" id="progressLabel">Step 1 of 5</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainArea">
+
+  <!-- ══ SECTION 1 ══ -->
+  <div class="card fade-up" id="section1">
+    <div class="card-header">
+      <div class="step-tag">Step 1 of 4 — Your Studio</div>
+      <div class="card-title">Tell us about your studio.</div>
+      <div class="card-subtitle">We'll personalize your ROI results based on how you operate.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="q-block">
+        <label class="q-label">How many locations do you operate?</label>
+        <div class="stepper">
+          <button class="step-btn" onclick="stepChange('locations', -1)">−</button>
+          <div class="step-val" id="locVal">1</div>
+          <button class="step-btn" onclick="stepChange('locations', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">How many active members do you have?</label>
+        <div class="slider-wrap">
+          <div class="slider-display" id="membersDisplay">150 <span>members</span></div>
+          <input type="range" min="50" max="2000" step="25" value="150" id="membersSlider"
+            oninput="updateSlider('members', this.value, '', ' members')">
+          <div class="slider-range"><span>50</span><span>2,000+</span></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">What type of studio do you run?</label>
+        <select id="studioType" onchange="state.studioType = this.value">
+          <option value="">Select studio type…</option>
+          <option>Yoga</option>
+          <option>Pilates</option>
+          <option>Barre</option>
+          <option>Lagree</option>
+          <option>Indoor Cycling</option>
+          <option>HIIT / Circuit Training</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+    </div>
+    <div class="card-footer">
+      <div></div>
+      <button class="btn btn-primary" onclick="next(1)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2 ══ -->
+  <div class="card fade-up hidden" id="section2">
+    <div class="card-header">
+      <div class="step-tag">Step 2 of 4 — Tech &amp; Costs</div>
+      <div class="card-title">What are you paying for?</div>
+      <div class="card-subtitle">Most studios undercount their true tech spend. Let's find out.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="q-block">
+        <label class="q-label">What software are you currently using?</label>
+        <select id="currentSoftware" onchange="state.currentSoftware = this.value">
+          <option value="">Select your platform…</option>
+          <option>Mindbody</option>
+          <option>Momence</option>
+          <option>Glofox</option>
+          <option>Arketa</option>
+          <option>MarianaTek</option>
+          <option>Spreadsheets / Manual</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">Monthly software spend (all tools combined)</label>
+        <div class="slider-wrap">
+          <div class="slider-display" id="softSpendDisplay">$400 <span>/ month</span></div>
+          <input type="range" min="0" max="2000" step="25" value="400" id="softSpendSlider"
+            oninput="updateSlider('softSpend', this.value, '$', '/mo')">
+          <div class="slider-range"><span>$0</span><span>$2,000+</span></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">Which of these do you pay for separately?</label>
+        <div class="q-hint">Select all that apply — we'll factor these into your true spend.</div>
+        <div class="check-group" id="addonsGroup">
+          <div class="check-opt" onclick="toggleAddon(this,'email',50)">
+            <div class="check-box"></div>
+            <span class="check-text">Email marketing</span>
+            <span class="check-badge">+$50/mo</span>
+          </div>
+          <div class="check-opt" onclick="toggleAddon(this,'sms',75)">
+            <div class="check-box"></div>
+            <span class="check-text">SMS / texting</span>
+            <span class="check-badge">+$75/mo</span>
+          </div>
+          <div class="check-opt" onclick="toggleAddon(this,'app',149)">
+            <div class="check-box"></div>
+            <span class="check-text">Branded mobile app</span>
+            <span class="check-badge">+$149/mo</span>
+          </div>
+          <div class="check-opt" onclick="toggleAddon(this,'auto',100)">
+            <div class="check-box"></div>
+            <span class="check-text">Marketing automation</span>
+            <span class="check-badge">+$100/mo</span>
+          </div>
+          <div class="check-opt" onclick="toggleAddon(this,'hosting',60)">
+            <div class="check-box"></div>
+            <span class="check-text">Website hosting</span>
+            <span class="check-badge">+$60/mo</span>
+          </div>
+          <div class="check-opt" id="noneOpt" onclick="toggleNoneAddon(this)">
+            <div class="check-box"></div>
+            <span class="check-text">None — it's all bundled in</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-ghost" onclick="back(1)">← Back</button>
+      <button class="btn btn-primary" onclick="next(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3 ══ -->
+  <div class="card fade-up hidden" id="section3">
+    <div class="card-header">
+      <div class="step-tag">Step 3 of 4 — Time &amp; Performance</div>
+      <div class="card-title">Where do your hours go?</div>
+      <div class="card-subtitle">Time is often the biggest hidden cost in running a studio.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="q-block">
+        <label class="q-label">Hours per week spent on admin tasks</label>
+        <div class="slider-wrap">
+          <div class="slider-display" id="adminHrsDisplay">10 <span>hrs/week</span></div>
+          <input type="range" min="0" max="30" step="1" value="10" id="adminHrsSlider"
+            oninput="updateSlider('adminHrs', this.value, '', ' hrs/week')">
+          <div class="slider-range"><span>0 hrs</span><span>30 hrs</span></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">Your effective hourly rate</label>
+        <div class="q-hint">You or whoever handles the admin.</div>
+        <div class="slider-wrap">
+          <div class="slider-display" id="hourlyRateDisplay">$35 <span>/ hr</span></div>
+          <input type="range" min="15" max="150" step="5" value="35" id="hourlyRateSlider"
+            oninput="updateSlider('hourlyRate', this.value, '$', '/hr')">
+          <div class="slider-range"><span>$15/hr</span><span>$150/hr</span></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">Estimated monthly client churn rate</label>
+        <div class="radio-group" id="churnGroup">
+          <div class="radio-opt" onclick="selectRadio('churn','lt5',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Less than 5%</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('churn','5to10',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">5–10%</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('churn','10to15',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">10–15%</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('churn','gt15',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">More than 15%</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('churn','unknown',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">I don't know</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-ghost" onclick="back(2)">← Back</button>
+      <button class="btn btn-primary" onclick="next(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4 ══ -->
+  <div class="card fade-up hidden" id="section4">
+    <div class="card-header">
+      <div class="step-tag">Step 4 of 4 — Goals</div>
+      <div class="card-title">Two quick questions.</div>
+      <div class="card-subtitle">We use these to tailor your results to what matters most to you.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="q-block">
+        <label class="q-label">What's your biggest challenge right now?</label>
+        <div class="radio-group" id="painGroup">
+          <div class="radio-opt" onclick="selectRadio('pain','admin',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Drowning in admin — never time to run my actual business</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('pain','confusing',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Software is too complicated and my team can't use it</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('pain','visibility',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">No real visibility into what's working</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('pain','classes',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Classes aren't filling up</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('pain','churn',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Losing members and don't know why</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('pain','grow',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Want to grow but I'm not set up for it</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">Are you actively considering switching software?</label>
+        <div class="radio-group" id="readyGroup">
+          <div class="radio-opt" onclick="selectRadio('ready','ready',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Yes — ready to make a move</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('ready','researching',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Researching options right now</span>
+          </div>
+          <div class="radio-opt" onclick="selectRadio('ready','curious',this)">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Just curious what the numbers look like</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-ghost" onclick="back(3)">← Back</button>
+      <button class="btn btn-primary" onclick="next(4)">See My Results →</button>
+    </div>
+  </div>
+
+  <!-- ══ LEAD GATE ══ -->
+  <div class="card fade-up hidden" id="sectionGate">
+    <div class="card-header">
+      <div class="step-tag">Almost There</div>
+      <div class="card-title">Your savings report is ready.</div>
+      <div class="card-subtitle">Enter your details to unlock your full personalized breakdown.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="gate-teaser">
+        <p>Based on your inputs, we've calculated your <strong>estimated annual impact</strong>. Unlock your full report below.</p>
+      </div>
+
+      <!-- HubSpot form mounts here -->
+      <div id="hs-form-mount"></div>
+      <div id="hs-form-loading" style="font-size:13px;color:var(--muted);padding:8px 0;">Loading form…</div>
+
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-ghost" onclick="back(4)">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS ══ -->
+  <div class="results-wrap hidden" id="sectionResults"></div>
+
+</div><!-- /main -->
+
+<script>
+// ── CONFIG — swap these before deploying ──────────────
+const HS_PORTAL_ID = 'YOUR_PORTAL_ID';   // e.g. '12345678'
+const HS_FORM_ID   = 'YOUR_FORM_ID';     // e.g. 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+
+// ── STATE ──────────────────────────────────────────────
+const state = {
+  locations:1, members:150, studioType:'',
+  currentSoftware:'', softSpend:400, addons:{},
+  adminHrs:10, hourlyRate:35, churn:null, pain:null, ready:null,
+  firstName:'', lastName:'', studioName:'', email:'', phone:''
+};
+
+const PLANS = {
+  lite: { name:'Lite',  price:199 },
+  core: { name:'Core',  price:320 },
+  pro:  { name:'Pro',   price:599 }
+};
+
+const CHURN_MAP = { lt5:0.025, '5to10':0.075, '10to15':0.125, gt15:0.175, unknown:0.10 };
+
+const PLAN_FEATS = {
+  lite:['Scheduling & booking','Automated billing','Client management','Basic reporting','Email support'],
+  core:['Everything in Lite','Retention analytics','Marketing automation','SMS messaging','Priority support'],
+  pro: ['Everything in Core','Branded mobile app','Multi-location tools','Advanced reporting','Dedicated success manager']
+};
+
+const PAIN_COPY = {
+  admin:      { label:"You said you're buried in admin.", body:"Automated scheduling, billing, and client comms free up hours every week." },
+  confusing:  { label:"You said your software is too complicated.", body:"Walla is purpose-built for studio owners — not enterprise IT teams." },
+  visibility: { label:"You said you have no idea what's working.", body:"Real-time dashboards and revenue reporting, built right in." },
+  classes:    { label:"You said your classes aren't filling up.", body:"Smart booking, waitlists, and fill-rate tools come standard." },
+  churn:      { label:"You said you're losing members.", body:"Retention analytics show you exactly where people drop off — before it's too late." },
+  grow:       { label:"You want to grow but aren't set up for it.", body:"Multi-location tools, automation, and a branded app — all in Walla." }
+};
+
+const READY_COPY = {
+  ready:      { eyebrow:"You're ready to move.", cta:"Book Your Demo", sub:"Let's get you set up. A Walla specialist will walk you through everything." },
+  researching:{ eyebrow:"You're researching options.", cta:"See Walla in Action", sub:"Get a guided tour and see exactly how Walla compares to what you use today." },
+  curious:    { eyebrow:"You're exploring.", cta:"See How Studios Like Yours Use Walla", sub:"We'll show you how other studios at your stage are getting results." }
+};
+
+// ── PROGRESS ──────────────────────────────────────────
+function setProgress(step) {
+  const fill = document.getElementById('progressFill');
+  const lbl  = document.getElementById('progressLabel');
+  const pct  = step >= 5 ? 100 : (step / 5) * 100;
+  fill.style.width = pct + '%';
+  lbl.textContent = step >= 5 ? 'Complete' : `Step ${step} of 5`;
+}
+setProgress(1);
+
+// ── STEPPER ───────────────────────────────────────────
+function stepChange(f, d) {
+  if (f === 'locations') {
+    state.locations = Math.max(1, Math.min(10, state.locations + d));
+    document.getElementById('locVal').textContent = state.locations >= 10 ? '10+' : state.locations;
+  }
+}
+
+// ── SLIDERS ───────────────────────────────────────────
+function updateSlider(field, val, pre, suf) {
+  const n = parseInt(val);
+  state[field] = n;
+  const el = document.getElementById(field + 'Display');
+  const atMax = { members: n >= 2000, softSpend: n >= 2000, adminHrs: n >= 30 };
+  const plus = atMax[field] ? '+' : '';
+  el.innerHTML = `${pre}${n.toLocaleString()}${plus} <span>${suf}</span>`;
+  const s = document.getElementById(field + 'Slider');
+  if (s) {
+    const pct = ((n - +s.min) / (+s.max - +s.min)) * 100;
+    s.style.background = `linear-gradient(to right, var(--blue) ${pct}%, var(--border-soft) ${pct}%)`;
+  }
+}
+
+['members','softSpend','adminHrs','hourlyRate'].forEach(id => {
+  const s = document.getElementById(id + 'Slider');
+  if (!s) return;
+  const pct = ((+s.value - +s.min) / (+s.max - +s.min)) * 100;
+  s.style.background = `linear-gradient(to right, var(--blue) ${pct}%, var(--border-soft) ${pct}%)`;
+});
+
+// ── ADD-ONS ───────────────────────────────────────────
+function toggleAddon(el, key, cost) {
+  const n = document.getElementById('noneOpt');
+  n.classList.remove('checked'); n.querySelector('.check-box').innerHTML = '';
+  delete state.addons['none'];
+  if (el.classList.contains('checked')) {
+    el.classList.remove('checked'); el.querySelector('.check-box').innerHTML = ''; delete state.addons[key];
+  } else {
+    el.classList.add('checked'); el.querySelector('.check-box').innerHTML = '✓'; state.addons[key] = cost;
+  }
+}
+
+function toggleNoneAddon(el) {
+  document.querySelectorAll('#addonsGroup .check-opt:not(#noneOpt)').forEach(o => {
+    o.classList.remove('checked'); o.querySelector('.check-box').innerHTML = '';
+  });
+  state.addons = {};
+  if (el.classList.contains('checked')) {
+    el.classList.remove('checked'); el.querySelector('.check-box').innerHTML = '';
+  } else {
+    el.classList.add('checked'); el.querySelector('.check-box').innerHTML = '✓';
+  }
+}
+
+// ── RADIO ─────────────────────────────────────────────
+function selectRadio(f, v, el) {
+  el.parentElement.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state[f] = v;
+}
+
+// ── NAV ───────────────────────────────────────────────
+function showOnly(id) {
+  ['section1','section2','section3','section4','sectionGate','sectionResults'].forEach(s =>
+    document.getElementById(s).classList.add('hidden'));
+  const el = document.getElementById(id);
+  el.classList.remove('hidden','fade-up');
+  void el.offsetWidth;
+  el.classList.add('fade-up');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function next(from) {
+  if (from===1) { if (!state.studioType) { alert('Please select your studio type.'); return; } showOnly('section2'); setProgress(2); }
+  else if (from===2) { showOnly('section3'); setProgress(3); }
+  else if (from===3) { if (!state.churn) { alert('Please select your churn rate.'); return; } showOnly('section4'); setProgress(4); }
+  else if (from===4) {
+    if (!state.pain) { alert('Please select your biggest challenge.'); return; }
+    if (!state.ready) { alert('Please select your readiness.'); return; }
+    showOnly('sectionGate'); setProgress(4);
+    loadHubSpotForm();
+  }
+}
+
+function back(to) {
+  const m = {1:'section1',2:'section2',3:'section3',4:'section4'};
+  showOnly(m[to]); setProgress(to);
+}
+
+// ── HUBSPOT FORM ──────────────────────────────────────
+let hsLoaded = false;
+
+function loadHubSpotForm() {
+  if (document.getElementById('hs-form-mount').children.length > 0) return; // already mounted
+
+  function initForm() {
+    document.getElementById('hs-form-loading').style.display = 'none';
+    hbspt.forms.create({
+      region:   'na1',
+      portalId: HS_PORTAL_ID,
+      formId:   HS_FORM_ID,
+      target:   '#hs-form-mount',
+
+      // Pass hidden ROI context fields to HubSpot
+      // (create these as custom contact properties in your HubSpot portal first)
+      onBeforeFormInit(ctx) {},
+
+      onFormSubmit($form) {
+        // Capture standard fields before submit fires
+        const get = (n) => ($form.find(`[name="${n}"]`).val() || '').trim();
+        state.firstName  = get('firstname');
+        state.lastName   = get('lastname');
+        state.studioName = get('company');
+        state.email      = get('email');
+        state.phone      = get('phone');
+
+        // Inject hidden ROI data into the form so it lands on the HubSpot record
+        const plan   = calcPlan();
+        const annual = calcAnnual(plan);
+        const inject = {
+          roi_annual_impact:     Math.round(annual),
+          roi_recommended_plan:  PLANS[plan].name,
+          roi_studio_type:       state.studioType,
+          roi_member_count:      state.members,
+          roi_current_software:  state.currentSoftware
+        };
+        Object.entries(inject).forEach(([k, v]) => {
+          let hid = $form.find(`[name="${k}"]`)[0];
+          if (!hid) {
+            hid = document.createElement('input');
+            hid.type = 'hidden'; hid.name = k;
+            $form[0].appendChild(hid);
+          }
+          hid.value = v;
+        });
+      },
+
+      onFormSubmitted() {
+        renderResults();
+        document.getElementById('sectionGate').classList.add('hidden');
+        const r = document.getElementById('sectionResults');
+        r.classList.remove('hidden','fade-up'); void r.offsetWidth; r.classList.add('fade-up');
+        setProgress(5);
+        window.scrollTo({ top:0, behavior:'smooth' });
+      }
+    });
+  }
+
+  if (window.hbspt) {
+    initForm();
+  } else {
+    const s = document.createElement('script');
+    s.src = '//js.hsforms.net/forms/embed/v2.js';
+    s.charset = 'utf-8';
+    s.onload = initForm;
+    document.head.appendChild(s);
+  }
+}
+
+// ── CALC ──────────────────────────────────────────────
+function calcPlan() {
+  const hasApp  = !!state.addons['app'];
+  const hasAuto = !!state.addons['auto'];
+  const multi   = state.locations >= 2;
+  if (state.locations >= 3 || (multi && (hasApp || hasAuto))) return 'pro';
+  if (multi || state.members > 400) return 'core';
+  return 'lite';
+}
+
+const calcAddons    = () => Object.values(state.addons).reduce((a,b)=>a+b,0);
+const calcTrueCost  = () => state.softSpend + calcAddons();
+const calcTechSave  = (p) => calcTrueCost() - PLANS[p].price;
+const calcTimeHrs   = () => +(state.adminHrs * 0.40 * 4.3).toFixed(1);
+const calcTimeVal   = () => +(calcTimeHrs() * state.hourlyRate).toFixed(0);
+const calcRevProt   = () => +(state.members * (CHURN_MAP[state.churn]||0.10) * 120 * 0.20).toFixed(0);
+const calcAnnual    = (p) => (Math.max(calcTechSave(p),0) + calcTimeVal() + calcRevProt()) * 12;
+
+function fmt$(n){ return n>=1000 ? '$'+(n/1000).toFixed(n%1000===0?0:1)+'k' : '$'+n.toLocaleString(); }
+function fmtFull$(n){ return '$'+Math.round(n).toLocaleString(); }
+
+// ── RENDER ────────────────────────────────────────────
+function renderResults() {
+  const plan      = calcPlan();
+  const planInfo  = PLANS[plan];
+  const trueCost  = calcTrueCost();
+  const techSave  = calcTechSave(plan);
+  const timeHrs   = calcTimeHrs();
+  const timeVal   = calcTimeVal();
+  const revProt   = calcRevProt();
+  const annual    = calcAnnual(plan);
+  const pain      = PAIN_COPY[state.pain] || PAIN_COPY.admin;
+  const ready     = READY_COPY[state.ready] || READY_COPY.curious;
+  const noSave    = techSave <= 0;
+  const adHrAfter = +(state.adminHrs * 0.60).toFixed(1);
+  const adHrSaved = +(state.adminHrs - adHrAfter).toFixed(1);
+  const addonCt   = Object.keys(state.addons).filter(k=>k!=='none').length;
+  const isMindbody = state.currentSoftware === 'Mindbody';
+
+  document.getElementById('sectionResults').innerHTML = `
+    <div class="r-hero fade-up s1">
+      <div class="r-hero-eyebrow">ROI Report · ${state.studioName}</div>
+      <div class="r-hero-headline">${pain.label}<br>Here's what changes.</div>
+      <div class="r-hero-sub">${state.studioType} studio · ${state.members.toLocaleString()} members · ${state.locations} location${state.locations>1?'s':''}</div>
+      <div class="r-hero-number">
+        <div class="r-hero-num-val">${fmtFull$(annual)}</div>
+        <div class="r-hero-num-label">Estimated Annual Impact</div>
+      </div>
+    </div>
+
+    <div class="r-metrics fade-up s2">
+      <div class="r-metric">
+        <div class="r-metric-val">${noSave ? fmt$(Math.abs(techSave)) : fmt$(techSave)}</div>
+        <div class="r-metric-label">${noSave ? 'Upgrade cost' : 'Monthly tech savings'}</div>
+      </div>
+      <div class="r-metric">
+        <div class="r-metric-val">${timeHrs} hrs</div>
+        <div class="r-metric-label">Admin hours freed / mo</div>
+      </div>
+      <div class="r-metric">
+        <div class="r-metric-val">${fmt$(revProt)}/mo</div>
+        <div class="r-metric-label">Revenue protected</div>
+      </div>
+    </div>
+
+    <div class="r-panel fade-up s2">
+      <div class="r-panel-label">Your numbers vs. Walla</div>
+      <table class="cmp-table">
+        <thead><tr><th>Category</th><th>Today</th><th>With Walla</th></tr></thead>
+        <tbody>
+          <tr><td>Monthly software cost</td><td class="col-now">${fmtFull$(trueCost)}/mo</td><td class="col-walla">${fmtFull$(planInfo.price)}/mo</td></tr>
+          <tr><td>Platforms you manage</td><td class="col-now">${1 + addonCt} platform${1+addonCt>1?'s':''}</td><td class="col-walla">1 platform</td></tr>
+          <tr><td>Admin hrs / week</td><td class="col-now">${state.adminHrs} hrs</td><td class="col-walla">~${adHrAfter} hrs</td></tr>
+          ${isMindbody ? `<tr><td colspan="3" style="font-size:12px;color:var(--muted);padding:10px 10px 4px;">
+            Studios switching from Mindbody typically reduce setup complexity 60%+ in the first 30 days.
+          </td></tr>` : ''}
+        </tbody>
+      </table>
+    </div>
+
+    ${state.churn === 'unknown' ? `
+    <div class="churn-alert fade-up s3">
+      <strong>You said you don't know your churn rate.</strong> That's the problem. Walla gives you real-time member retention analytics so you can see exactly where people drop off — and act before they leave.
+    </div>` : ''}
+
+    <div class="r-panel fade-up s3">
+      <div class="r-panel-label">What changes for ${state.firstName}</div>
+      <div class="insight-list">
+        <div class="insight-item">
+          <div class="insight-num">1</div>
+          <div class="insight-text">You currently spend <strong>${state.adminHrs} hours/week</strong> on admin. Walla brings that to roughly <strong>~${adHrAfter} hours</strong> — that's <strong>${adHrSaved} hrs/week</strong>, or ${timeHrs} hours a month back in your pocket.</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-num">2</div>
+          <div class="insight-text">${pain.body} This directly addresses what you said is your biggest challenge today.</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-num">3</div>
+          <div class="insight-text">With Walla's retention tools, your <strong>${state.members.toLocaleString()} members</strong> could represent <strong>${fmt$(revProt)}/month</strong> in revenue currently walking out the door — recoverable through smarter follow-ups and early churn signals.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="r-panel fade-up s4">
+      <div class="r-panel-label">Recommended plan</div>
+      <div class="plan-rec">
+        <div class="plan-chip">
+          <div class="plan-chip-name">${planInfo.name}</div>
+          <div class="plan-chip-price">${fmtFull$(planInfo.price)}/mo</div>
+        </div>
+        <div>
+          <div class="plan-info-title">Walla ${planInfo.name}</div>
+          <div class="plan-info-sub">${fmtFull$(planInfo.price)}/month · based on your studio's inputs</div>
+          <div class="feature-tags">
+            ${PLAN_FEATS[plan].map(f=>`<span class="feature-tag">${f}</span>`).join('')}
+          </div>
+          ${noSave ? `<p style="font-size:13px;color:var(--muted);margin-top:14px;line-height:1.5;">
+            Your current spend is close to the Walla plan price. The real ROI is in time recovered (${fmt$(timeVal)}/mo) and revenue protected (${fmt$(revProt)}/mo).
+          </p>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="r-cta fade-up s5">
+      <div class="r-cta-eyebrow">${ready.eyebrow}</div>
+      <div class="r-cta-title">${ready.cta}</div>
+      <div class="r-cta-sub">${ready.sub}</div>
+      <button class="btn-cta">Schedule time with Walla →</button>
+    </div>
+
+    <div class="r-footnote">Results sent to ${state.email} · Estimates based on industry averages and your inputs.</div>
+  `;
+}
+</script>
+</body>
+</html>
